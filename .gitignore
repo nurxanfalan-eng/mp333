@@ -1,0 +1,9 @@
+node_modules/
+.env
+tmp/
+*.mp3
+*.m4a
+*.webm
+*.log
+.DS_Store
+*.pid

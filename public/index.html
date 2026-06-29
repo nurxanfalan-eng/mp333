@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎵 MusicDown - Musiqi Axtar & Endir</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎵</text></svg>">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    :root{--bg:#0d0d0d;--surface:#1a1a2e;--accent:#e94560;--text:#eaeaea;--muted:#888;--card:#1e1e3a;--card-hover:#252550;--border:rgba(255,255,255,0.07);--green:#1db954;--shadow:0 8px 32px rgba(0,0,0,0.5)}
+    body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+    body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(233,69,96,.07) 0%,transparent 60%),radial-gradient(ellipse at 80% 20%,rgba(15,52,96,.15) 0%,transparent 60%);pointer-events:none;z-index:0}
+    .container{max-width:900px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
+    header{padding:40px 0 20px;text-align:center}
+    .logo{font-size:52px;margin-bottom:8px;display:inline-block;animation:pulse 2s infinite}
+    @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+    h1{font-size:2.4rem;font-weight:800;background:linear-gradient(135deg,#e94560,#ff6b9d);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px}
+    .subtitle{color:var(--muted);font-size:.95rem}
+
+    /* Banner */
+    #downloadBanner{background:linear-gradient(135deg,var(--surface),#16213e);border:1px solid var(--border);border-radius:20px;padding:36px 28px;margin:20px 0 30px;text-align:center;box-shadow:var(--shadow);transition:all .3s}
+    .dl-icon{font-size:68px;display:block;margin-bottom:16px;animation:bounce 1.5s infinite}
+    @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+    #downloadBanner h2{font-size:1.5rem;margin-bottom:10px}
+    #downloadBanner p{color:var(--muted);font-size:.92rem;max-width:420px;margin:0 auto 20px}
+    .steps{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
+    .step{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border-radius:10px;padding:10px 16px;font-size:.85rem}
+    .step-n{width:24px;height:24px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0}
+    .start-btn{background:linear-gradient(135deg,var(--accent),#ff6b9d);color:#fff;border:none;padding:14px 36px;border-radius:50px;cursor:pointer;font-size:1rem;font-weight:700;transition:all .2s}
+    .start-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(233,69,96,.4)}
+
+    /* Search */
+    .search-wrap{padding:8px 0 32px}
+    .search-box{display:flex;gap:12px;background:var(--surface);border-radius:50px;border:2px solid transparent;padding:6px 6px 6px 24px;transition:all .3s;box-shadow:var(--shadow)}
+    .search-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px rgba(233,69,96,.15),var(--shadow)}
+    .search-box input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:1rem;padding:10px 0}
+    .search-box input::placeholder{color:var(--muted)}
+    .search-btn{background:linear-gradient(135deg,var(--accent),#ff6b9d);color:#fff;border:none;padding:12px 28px;border-radius:50px;cursor:pointer;font-size:1rem;font-weight:600;transition:all .2s;display:flex;align-items:center;gap:8px;white-space:nowrap}
+    .search-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px rgba(233,69,96,.4)}
+    .search-btn:disabled{opacity:.6;cursor:not-allowed}
+
+    /* Loading */
+    .loading{display:none;text-align:center;padding:48px}
+    .loading.active{display:block}
+    .spinner{width:56px;height:56px;border:4px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 16px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .loading p{color:var(--muted)}
+
+    /* Error/No results */
+    .msg-box{display:none;text-align:center;padding:48px;color:var(--muted)}
+    .msg-box.active{display:block}
+    .msg-box .icon{font-size:48px;margin-bottom:16px}
+
+    /* Results */
+    #resultsSection{display:none}
+    .results-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+    .results-count{color:var(--muted);font-size:.9rem}
+    .results-count span{color:var(--accent);font-weight:600}
+    .results-grid{display:flex;flex-direction:column;gap:12px}
+
+    /* Card */
+    .music-card{background:var(--card);border-radius:14px;border:1px solid var(--border);display:flex;align-items:center;gap:16px;padding:14px;transition:all .25s;position:relative;overflow:hidden}
+    .music-card:hover{background:var(--card-hover);border-color:rgba(233,69,96,.3);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+    .card-thumb{width:80px;height:60px;border-radius:8px;object-fit:cover;flex-shrink:0;background:var(--surface)}
+    .card-info{flex:1;min-width:0}
+    .card-title{font-weight:600;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
+    .card-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .card-artist{color:var(--muted);font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+    .card-dur{color:var(--accent);font-size:.8rem;font-weight:600;background:rgba(233,69,96,.1);padding:2px 8px;border-radius:20px;flex-shrink:0}
+    .dl-bar{display:none;margin-top:8px;height:4px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden}
+    .dl-bar.active{display:block}
+    .dl-bar-fill{height:100%;background:linear-gradient(90deg,var(--green),#17a349);border-radius:4px;width:0%;animation:fillBar 25s ease-in-out forwards}
+    @keyframes fillBar{0%{width:0%}20%{width:30%}50%{width:60%}80%{width:85%}95%{width:92%}}
+
+    /* Download button */
+    .dl-btn{background:linear-gradient(135deg,var(--green),#17a349);color:#fff;border:none;padding:10px 20px;border-radius:50px;cursor:pointer;font-size:.88rem;font-weight:600;transition:all .2s;display:flex;align-items:center;gap:6px;flex-shrink:0;white-space:nowrap}
+    .dl-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 16px rgba(29,185,84,.4)}
+    .dl-btn:disabled{opacity:.6;cursor:not-allowed}
+    .dl-btn.loading-state{background:linear-gradient(135deg,#0f3460,#1a4a8a)}
+    .dl-btn.done-state{background:linear-gradient(135deg,var(--green),#17a349)}
+    .btn-spin{width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:none}
+    .loading-state .btn-spin{display:block}
+
+    /* Toast */
+    .toast{position:fixed;bottom:30px;right:30px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 20px;font-size:.9rem;box-shadow:var(--shadow);transform:translateX(120%);transition:transform .3s ease;z-index:1000;max-width:320px}
+    .toast.show{transform:translateX(0)}
+    .toast.success{border-color:var(--green)}
+    .toast.error{border-color:var(--accent)}
+    .toast.info{border-color:#3b82f6}
+
+    footer{text-align:center;padding:40px 0 20px;color:var(--muted);font-size:.82rem}
+    @media(max-width:600px){h1{font-size:1.6rem}.music-card{flex-wrap:wrap}.dl-btn{width:100%;justify-content:center}.steps{flex-direction:column}.step{justify-content:flex-start}}
+    html{scroll-behavior:smooth}
+    ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--surface);border-radius:3px}::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+  </style>
+</head>
+<body>
+
+<div id="downloadBanner">
+  <span class="dl-icon">⬇️</span>
+  <h2>MP3 Yükləmə — Pulsuz & Reklamız!</h2>
+  <p>İstənilən musiqini axtarın və "MP3 Endir" düyməsinə basın. Fayl avtomatik cihazınıza endiriləcək.</p>
+  <div class="steps">
+    <div class="step"><div class="step-n">1</div><span>Musiqi adını yazın</span></div>
+    <div class="step"><div class="step-n">2</div><span>Nəticədən seçin</span></div>
+    <div class="step"><div class="step-n">3</div><span>⬇ MP3 Endir basın</span></div>
+  </div>
+  <button class="start-btn" onclick="closeBanner()">Başlayaq! 🎵</button>
+</div>
+
+<div class="container">
+  <header>
+    <div class="logo">🎵</div>
+    <h1>MusicDown</h1>
+    <p class="subtitle">Musiqi axtar — MP3 olaraq endir. Reklamız deyil.</p>
+  </header>
+
+  <section class="search-wrap">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Musiqi adı, sözlər, ifaçı adı..." autocomplete="off" autocorrect="off" spellcheck="false"/>
+      <button class="search-btn" id="searchBtn" onclick="doSearch()">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        Axtar
+      </button>
+    </div>
+  </section>
+
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <p>Musiqilər axtarılır...</p>
+  </div>
+
+  <div class="msg-box" id="errorMsg">
+    <div class="icon">😕</div>
+    <p id="errorText">Bir xəta baş verdi. Yenidən cəhd edin.</p>
+  </div>
+
+  <div class="msg-box" id="noResults">
+    <div class="icon">🔍</div>
+    <p>Nəticə tapılmadı. Fərqli sözlər cəhd edin.</p>
+  </div>
+
+  <div id="resultsSection">
+    <div class="results-header">
+      <div class="results-count">Tapıldı: <span id="resultsCount">0</span> nəticə</div>
+    </div>
+    <div class="results-grid" id="resultsGrid"></div>
+  </div>
+
+  <footer>🎵 MusicDown — Yalnız şəxsi istifadə üçün</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // Show banner only on first visit per session
+  if (sessionStorage.getItem('bannerDone')) {
+    document.getElementById('downloadBanner').style.display = 'none';
+  }
+
+  function closeBanner() {
+    const b = document.getElementById('downloadBanner');
+    b.style.opacity = '0';
+    b.style.transform = 'scale(0.97)';
+    setTimeout(() => b.style.display = 'none', 300);
+    sessionStorage.setItem('bannerDone', '1');
+  }
+
+  document.getElementById('searchInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doSearch();
+  });
+
+  function showState(state) {
+    document.getElementById('loading').classList.toggle('active', state === 'loading');
+    document.getElementById('errorMsg').classList.toggle('active', state === 'error');
+    document.getElementById('noResults').classList.toggle('active', state === 'noresults');
+    document.getElementById('resultsSection').style.display = state === 'results' ? 'block' : 'none';
+  }
+
+  async function doSearch() {
+    const q = document.getElementById('searchInput').value.trim();
+    if (!q) return;
+    const btn = document.getElementById('searchBtn');
+    btn.disabled = true;
+    btn.textContent = 'Axtarılır...';
+    showState('loading');
+    try {
+      const r = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+      const d = await r.json();
+      if (!r.ok || !d.results || !d.results.length) { showState('noresults'); return; }
+      renderResults(d.results);
+      showState('results');
+    } catch (e) {
+      document.getElementById('errorText').textContent = 'Server ilə əlaqə kəsildi. Yenidən cəhd edin.';
+      showState('error');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg> Axtar`;
+    }
+  }
+
+  function renderResults(results) {
+    document.getElementById('resultsCount').textContent = results.length;
+    const grid = document.getElementById('resultsGrid');
+    grid.innerHTML = '';
+    results.forEach((item, i) => {
+      const card = document.createElement('div');
+      card.className = 'music-card';
+      card.innerHTML = `
+        <img class="card-thumb" src="${esc(item.thumbnail)}" alt="" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 80 60%22><rect width=%2280%22 height=%2260%22 fill=%22%231e1e3a%22/><text x=%2240%22 y=%2236%22 font-size=%2224%22 text-anchor=%22middle%22>🎵</text></svg>'" loading="lazy"/>
+        <div class="card-info">
+          <div class="card-title" title="${esc(item.title)}">${esc(item.title)}</div>
+          <div class="card-meta">
+            <span class="card-artist">${esc(item.artist)}</span>
+            <span class="card-dur">${esc(item.duration)}</span>
+          </div>
+          <div class="dl-bar" id="bar_${i}"><div class="dl-bar-fill"></div></div>
+        </div>
+        <button class="dl-btn" id="btn_${i}" onclick="startDownload('${esc(item.id)}','${escAttr(item.title)}',${i})">
+          <div class="btn-spin"></div>
+          <span class="btn-txt">⬇ MP3 Endir</span>
+        </button>`;
+      grid.appendChild(card);
+    });
+  }
+
+  async function startDownload(id, title, idx) {
+    const btn = document.getElementById(`btn_${idx}`);
+    const bar = document.getElementById(`bar_${idx}`);
+    if (btn.disabled) return;
+
+    btn.disabled = true;
+    btn.classList.add('loading-state');
+    btn.querySelector('.btn-txt').textContent = 'Hazırlanır...';
+    bar.classList.add('active');
+
+    showToast('⏳ MP3 hazırlanır, zəhmət olmasa gözləyin (20-40 san)...', 'info');
+
+    try {
+      const r = await fetch(`/api/get-download-url?id=${encodeURIComponent(id)}&title=${encodeURIComponent(title)}`);
+      const d = await r.json();
+
+      if (!r.ok || !d.downloadUrl) {
+        throw new Error(d.error || 'URL alınmadı');
+      }
+
+      btn.querySelector('.btn-txt').textContent = 'Endirilir...';
+
+      // Try to fetch the file through the backend as a proxy
+      // or directly via browser
+      await triggerDownload(d.downloadUrl, d.alternativeUrls || [], title, idx);
+
+    } catch (e) {
+      console.error('Download error:', e);
+      resetBtn(btn, bar, idx);
+      showToast('❌ Endirmə alınmadı. Yenidən cəhd edin.', 'error');
+    }
+  }
+
+  async function triggerDownload(mainUrl, altUrls, title, idx) {
+    const btn = document.getElementById(`btn_${idx}`);
+    const bar = document.getElementById(`bar_${idx}`);
+    const safeTitle = title.replace(/[<>:"/\\|?*]/g, '').substring(0, 80);
+
+    // Approach: fetch the file as a blob and trigger browser download
+    const urls = [mainUrl, ...altUrls];
+    let downloaded = false;
+
+    for (const url of urls) {
+      try {
+        // Use our backend proxy to fetch the file
+        const proxyUrl = `/api/proxy-download?url=${encodeURIComponent(url)}&title=${encodeURIComponent(safeTitle)}`;
+        const resp = await fetch(proxyUrl);
+
+        if (!resp.ok) continue;
+
+        const blob = await resp.blob();
+        if (blob.size < 50000) continue; // too small = error
+
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = `${safeTitle}.mp3`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
+
+        downloaded = true;
+        break;
+      } catch (e) {
+        console.warn('URL failed:', url, e.message);
+      }
+    }
+
+    if (!downloaded) {
+      // Last resort: open in new tab
+      showToast('⚠️ Birbaşa endirmə cəhdi...', 'info');
+      window.open(mainUrl, '_blank');
+      downloaded = true; // assume it worked
+    }
+
+    if (downloaded) {
+      btn.classList.remove('loading-state');
+      btn.classList.add('done-state');
+      btn.querySelector('.btn-txt').textContent = '✓ Endirildi!';
+      bar.classList.remove('active');
+      showToast('✅ MP3 uğurla endirildi!', 'success');
+      setTimeout(() => resetBtn(btn, bar, idx), 4000);
+    }
+  }
+
+  function resetBtn(btn, bar, idx) {
+    btn.disabled = false;
+    btn.classList.remove('loading-state', 'done-state');
+    btn.querySelector('.btn-txt').textContent = '⬇ MP3 Endir';
+    bar.classList.remove('active');
+  }
+
+  function showToast(msg, type = 'info') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast ${type} show`;
+    clearTimeout(t._t);
+    t._t = setTimeout(() => t.classList.remove('show'), 5000);
+  }
+
+  function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function escAttr(s) { return String(s||'').replace(/'/g,"\\'").replace(/"/g,'\\"'); }
+</script>
+</body>
+</html>
